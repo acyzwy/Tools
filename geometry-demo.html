@@ -1,3 +1,4 @@
+<!-- v1.4 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -201,6 +202,18 @@
   .plane-chip.disabled{opacity:.45}
   .plane-chip.disabled i{background:#7083a8;box-shadow:none}
   .sub-divider{font-size:10px;color:var(--sub);letter-spacing:1.4px;border-top:1px solid var(--line);padding-top:9px;margin:11px 0 2px}
+  .seg.seg2{grid-template-columns:repeat(2,1fr)}
+  .mode-params{display:none}
+  .mode-params.show{display:block}
+  .shape-chips{max-height:78px}
+  .shape-chips .chip{padding:5px 9px;font-size:11px}
+  .param-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:2px 0 10px}
+  .param-cell label{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);margin-bottom:3px}
+  .param-cell label b{color:var(--mint);font-weight:600}
+  .param-cell .ns-line{gap:6px}
+  .param-cell .num-input{width:52px;padding:5px 2px;font-size:10px}
+  .param-cell.wide{grid-column:1 / -1}
+  .cutter-note{font-size:10px;color:#ffb877;line-height:1.6;margin:0 0 8px}
   .switch-row.compact{margin-top:5px;font-size:11px}
   .switch-row.compact i{width:32px;height:18px}
   .switch-row.compact i::after{width:12px;height:12px}
@@ -286,68 +299,126 @@
 
         <section class="card">
           <div class="card-h">
-            <span class="idx">04</span><h2>平面裁切</h2><span class="count" id="planeCount">1 面</span>
+            <span class="idx">04</span><h2>自定义裁切</h2><span class="count" id="planeCount">1 项</span>
+
             <div class="clip-switch"><span id="clipState">关闭</span>
               <label class="mini-switch"><input type="checkbox" id="clipOn"><i></i></label>
             </div>
           </div>
           <div id="clipBody" class="off">
             <div class="plane-bar">
-              <span class="lbl">裁切面列表（点击编辑）</span>
+              <span class="lbl">裁切项列表（点击编辑）</span>
               <div class="plane-tools">
                 <button class="text-btn" id="addPlane">+ 添加</button>
                 <button class="text-btn" id="delPlane">删除</button>
               </div>
             </div>
             <div class="plane-list" id="planeList"></div>
-            <div class="row">
-              <span class="lbl">快捷轴向</span>
-              <div class="axbtns">
-                <button data-axis="x">X</button>
-                <button data-axis="y">Y</button>
-                <button data-axis="z">Z</button>
-                <button id="flipBtn">翻转</button>
+
+            <div class="seg seg2" id="modeSeg" style="margin-bottom:2px">
+              <button data-mode="plane" class="on">平面窗口</button>
+              <button data-mode="solid">立体图形</button>
+            </div>
+
+            <!-- ===== 平面窗口模式 ===== -->
+            <div class="mode-params show" id="planeParams">
+              <div class="row" style="margin-top:10px">
+                <span class="lbl">快捷轴向</span>
+                <div class="axbtns">
+                  <button data-axis="x">X</button>
+                  <button data-axis="y">Y</button>
+                  <button data-axis="z">Z</button>
+                  <button id="flipBtn">翻转</button>
+                </div>
               </div>
-            </div>
-            <div class="slider-row"><label>方位角 θ <b id="thVal">0°</b></label>
-              <div class="ns-line"><input type="range" id="theta" min="0" max="360" step="1" value="0"><input class="num-input" type="number" id="thetaNum" min="0" max="360" step="1" value="0"></div>
-            </div>
-            <div class="slider-row"><label>仰角 φ <b id="phVal">0°</b></label>
-              <div class="ns-line"><input type="range" id="phi" min="-90" max="90" step="1" value="0"><input class="num-input" type="number" id="phiNum" min="-90" max="90" step="1" value="0"></div>
-            </div>
-            <div class="slider-row"><label>偏移 d <b id="dVal">0.00</b></label>
-              <div class="ns-line"><input type="range" id="dist" min="-2.2" max="2.2" step="0.01" value="0"><input class="num-input" type="number" id="distNum" min="-2.2" max="2.2" step="0.01" value="0"></div>
-            </div>
-            <div class="eq" id="eqText">1.00x + 0.00y + 0.00z = 0.00</div>
+              <div class="slider-row"><label>方位角 θ <b id="thVal">0°</b></label>
+                <div class="ns-line"><input type="range" id="theta" min="0" max="360" step="1" value="0"><input class="num-input" type="number" id="thetaNum" min="0" max="360" step="1" value="0"></div>
+              </div>
+              <div class="slider-row"><label>仰角 φ <b id="phVal">0°</b></label>
+                <div class="ns-line"><input type="range" id="phi" min="-90" max="90" step="1" value="0"><input class="num-input" type="number" id="phiNum" min="-90" max="90" step="1" value="0"></div>
+              </div>
+              <div class="slider-row"><label>偏移 d <b id="dVal">0.00</b></label>
+                <div class="ns-line"><input type="range" id="dist" min="-2.2" max="2.2" step="0.01" value="0"><input class="num-input" type="number" id="distNum" min="-2.2" max="2.2" step="0.01" value="0"></div>
+              </div>
+              <div class="eq" id="eqText">1.00x + 0.00y + 0.00z = 0.00</div>
 
-            <div class="sub-divider">裁切面尺寸（决定实际切掉的范围）</div>
-            <div class="slider-row"><label>长 W <b id="wVal">3.4</b></label>
-              <div class="ns-line"><input type="range" id="planeW" min="0.2" max="8" step="0.1" value="3.4"><input class="num-input" type="number" id="planeWNum" min="0.2" max="8" step="0.1" value="3.4"></div>
-            </div>
-            <div class="slider-row"><label>宽 H <b id="hVal">3.4</b></label>
-              <div class="ns-line"><input type="range" id="planeH" min="0.2" max="8" step="0.1" value="3.4"><input class="num-input" type="number" id="planeHNum" min="0.2" max="8" step="0.1" value="3.4"></div>
+              <div class="sub-divider">裁切轮廓（自定义形状）</div>
+              <div class="chips shape-chips" id="outlineList"></div>
+              <div class="param-grid">
+                <div class="param-cell"><label>边数 N <b id="sidesVal">6</b></label>
+                  <div class="ns-line"><input type="range" id="sides" min="3" max="12" step="1" value="6"><input class="num-input" type="number" id="sidesNum" min="3" max="12" step="1" value="6"></div></div>
+                <div class="param-cell"><label>内凹比 <b id="innerVal">0.45</b></label>
+                  <div class="ns-line"><input type="range" id="inner" min="0.2" max="0.9" step="0.05" value="0.45"><input class="num-input" type="number" id="innerNum" min="0.2" max="0.9" step="0.05" value="0.45"></div></div>
+                <div class="param-cell"><label>轮廓旋转 <b id="rotVal">0°</b></label>
+                  <div class="ns-line"><input type="range" id="rot" min="0" max="360" step="1" value="0"><input class="num-input" type="number" id="rotNum" min="0" max="360" step="1" value="0"></div></div>
+              </div>
+
+              <div class="sub-divider">轮廓尺寸</div>
+              <div class="slider-row"><label>长 W <b id="wVal">3.4</b></label>
+                <div class="ns-line"><input type="range" id="planeW" min="0.2" max="8" step="0.1" value="3.4"><input class="num-input" type="number" id="planeWNum" min="0.2" max="8" step="0.1" value="3.4"></div>
+              </div>
+              <div class="slider-row"><label>宽 H <b id="hVal">3.4</b></label>
+                <div class="ns-line"><input type="range" id="planeH" min="0.2" max="8" step="0.1" value="3.4"><input class="num-input" type="number" id="planeHNum" min="0.2" max="8" step="0.1" value="3.4"></div>
+              </div>
+
+              <div class="sub-divider">面内偏移（在裁切面内平移窗口）</div>
+              <div class="slider-row"><label class="offset-label">U · <span id="offULabel">左右 (X)</span><b id="uVal">0.0</b></label>
+                <div class="ns-line"><input type="range" id="offU" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="offUNum" min="-3" max="3" step="0.1" value="0"></div>
+              </div>
+              <div class="slider-row"><label class="offset-label">V · <span id="offVLabel">上下 (Y)</span><b id="vVal">0.0</b></label>
+                <div class="ns-line"><input type="range" id="offV" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="offVNum" min="-3" max="3" step="0.1" value="0"></div>
+              </div>
+              <p class="hint" style="margin-top:-2px">X 前后·上下　Y 前后·左右　Z 上下·左右</p>
+
+              <div class="sub-divider">显示选项</div>
+              <label class="switch-row compact">显示裁切面<input type="checkbox" id="showPlane" checked><i></i></label>
+              <label class="switch-row compact">显示裁切面网格<input type="checkbox" id="showGrid" checked><i></i></label>
             </div>
 
-            <div class="sub-divider">面内偏移（在裁切面内平移窗口）</div>
-            <div class="slider-row"><label class="offset-label">U · <span id="offULabel">左右 (X)</span><b id="uVal">0.0</b></label>
-              <div class="ns-line"><input type="range" id="offU" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="offUNum" min="-3" max="3" step="0.1" value="0"></div>
-            </div>
-            <div class="slider-row"><label class="offset-label">V · <span id="offVLabel">上下 (Y)</span><b id="vVal">0.0</b></label>
-              <div class="ns-line"><input type="range" id="offV" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="offVNum" min="-3" max="3" step="0.1" value="0"></div>
-            </div>
-            <p class="hint" style="margin-top:-2px">X 前后·上下　Y 前后·左右　Z 上下·左右</p>
+            <!-- ===== 立体图形模式 ===== -->
+            <div class="mode-params" id="solidParams">
+              <p class="cutter-note">用另一个立体图形做布尔运算：只挖掉切割体占据的有限体积，不再默认切掉平面上方或下方的全部区域。</p>
+              <div class="sub-divider">切割体形状</div>
+              <div class="chips shape-chips" id="cutterList"></div>
 
-            <div class="sub-divider">显示选项</div>
-            <label class="switch-row compact">当前平面启用<input type="checkbox" id="planeEnabled" checked><i></i></label>
-            <label class="switch-row compact">显示裁切面<input type="checkbox" id="showPlane" checked><i></i></label>
-            <label class="switch-row compact">显示裁切面网格<input type="checkbox" id="showGrid" checked><i></i></label>
-            <div class="row btns2" style="margin-top:10px">
-              <span class="state-note">自动保存 · 刷新可恢复 · 最多 8 面</span>
+              <div class="sub-divider">布尔运算</div>
+              <div class="seg seg2" id="boolSeg">
+                <button data-bool="subtract" class="on">挖除内部</button>
+                <button data-bool="intersect">只留交集</button>
+              </div>
+
+              <div class="sub-divider">位置 · 尺寸 · 旋转</div>
+              <div class="param-grid">
+                <div class="param-cell"><label>位置 X <b id="pxVal">0.0</b></label>
+                  <div class="ns-line"><input type="range" id="px" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="pxNum" min="-3" max="3" step="0.1" value="0"></div></div>
+                <div class="param-cell"><label>位置 Y <b id="pyVal">0.0</b></label>
+                  <div class="ns-line"><input type="range" id="py" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="pyNum" min="-3" max="3" step="0.1" value="0"></div></div>
+                <div class="param-cell"><label>位置 Z <b id="pzVal">0.0</b></label>
+                  <div class="ns-line"><input type="range" id="pz" min="-3" max="3" step="0.1" value="0"><input class="num-input" type="number" id="pzNum" min="-3" max="3" step="0.1" value="0"></div></div>
+                <div class="param-cell"><label>尺寸 X <b id="sxVal">1.0</b></label>
+                  <div class="ns-line"><input type="range" id="sx" min="0.2" max="3" step="0.1" value="1"><input class="num-input" type="number" id="sxNum" min="0.2" max="3" step="0.1" value="1"></div></div>
+                <div class="param-cell"><label>尺寸 Y <b id="syVal">1.0</b></label>
+                  <div class="ns-line"><input type="range" id="sy" min="0.2" max="3" step="0.1" value="1"><input class="num-input" type="number" id="syNum" min="0.2" max="3" step="0.1" value="1"></div></div>
+                <div class="param-cell"><label>尺寸 Z <b id="szVal">1.0</b></label>
+                  <div class="ns-line"><input type="range" id="sz" min="0.2" max="3" step="0.1" value="1"><input class="num-input" type="number" id="szNum" min="0.2" max="3" step="0.1" value="1"></div></div>
+                <div class="param-cell"><label>旋转 X <b id="rxVal">0°</b></label>
+                  <div class="ns-line"><input type="range" id="rx" min="-180" max="180" step="1" value="0"><input class="num-input" type="number" id="rxNum" min="-180" max="180" step="1" value="0"></div></div>
+                <div class="param-cell"><label>旋转 Y <b id="ryVal">0°</b></label>
+                  <div class="ns-line"><input type="range" id="ry" min="-180" max="180" step="1" value="0"><input class="num-input" type="number" id="ryNum" min="-180" max="180" step="1" value="0"></div></div>
+                <div class="param-cell wide"><label>旋转 Z <b id="rzVal">0°</b></label>
+                  <div class="ns-line"><input type="range" id="rz" min="-180" max="180" step="1" value="0"><input class="num-input" type="number" id="rzNum" min="-180" max="180" step="1" value="0"></div></div>
+              </div>
+              <label class="switch-row compact">显示切割体线框<input type="checkbox" id="showCutter" checked><i></i></label>
+            </div>
+
+            <label class="switch-row compact" style="border-top:1px solid var(--line);padding-top:9px">当前裁切项启用<input type="checkbox" id="planeEnabled" checked><i></i></label>
+            <div class="row btns2" style="margin-top:6px">
+              <span class="state-note">自动保存 · 刷新可恢复 · 最多 8 项</span>
               <button class="text-btn" id="resetClip">重置全部</button>
             </div>
           </div>
-          <p id="clipOffHint">裁切已关闭。开启后可设置角度、法向偏移，以及矩形窗口的长宽与面内平移。</p>
-          <p class="hint" id="clipHint">整块立体图形是闭合实体，裁切用矩形窗口挖除，截面自带实体着色。</p>
+          <p id="clipOffHint">裁切已关闭。开启后可选平面窗口（自定义轮廓）或用另一个立体图形做布尔裁切。</p>
+          <p class="hint" id="clipHint">立体图形是闭合实体，裁切结果自带实体截面着色。</p>
         </section>
 
         <section class="card">
@@ -1117,6 +1188,18 @@ function init(){
     { id:'torus',     name:'圆环',      color:0x59e0ff, geo:function(){ return new T.TorusGeometry(0.95,0.36,16,36); } },
     { id:'knot',      name:'环面纽结',  color:0xf39cff, geo:function(){ return new T.TorusKnotGeometry(0.78,0.25,64,8); } }
   ];
+  /* 立体图形裁切：所有内置立体图形均可作为切割体（半球已补底面，全部闭合） */
+  const CUTTER_SHAPES = SHAPES.slice();
+  /* 平面窗口的自定义轮廓 */
+  const OUTLINES = [
+    { id:'rect',    name:'矩形' },
+    { id:'circle',  name:'圆形' },
+    { id:'ellipse', name:'椭圆' },
+    { id:'poly',    name:'正多边形' },
+    { id:'star',    name:'星形' }
+  ];
+  const SHAPE_NAME = { rect:'矩形', circle:'圆形', ellipse:'椭圆', poly:'多边形', star:'星形' };
+
   $('shapeCount').textContent = SHAPES.length + ' 种';
   const chipWrap = $('shapeList');
   SHAPES.forEach(function(s){
@@ -1191,47 +1274,58 @@ function init(){
 
   /* ---------------- 裁切：CSG 闭合实体 + 矩形窗口 + 多平面 ---------------- */
   const Z = new T.Vector3(0,0,1);
-  const LS_KEY = 'geo_clip_state_v3';
+  const LS_KEY = 'geo_clip_state_v4';
   const CUT_LEN = 8;
   let clipEnabled = false, lockAxis = null;
   let activeIdx = 0, planeSeq = 1;
   let rebuildTimer = null;
 
-  /* 单位平面：按每个面的长宽缩放，网格与边框一起缩放，箭头保持原尺寸 */
-  const pg = new T.PlaneGeometry(1, 1);
-  const pgEdges = new T.EdgesGeometry(pg);
-  const glPts = [];
-  for(let i=-5;i<=5;i++){
-    const t = i*0.1;
-    glPts.push(-0.5,t,0.001, 0.5,t,0.001, t,-0.5,0.001, t,0.5,0.001);
-  }
-  const glGeo = new T.BufferGeometry();
-  glGeo.setAttribute('position', new T.Float32BufferAttribute(glPts, 3));
+  /* 轮廓的填充面 / 边框 / 贴形网格由 syncContourViz 按形状动态生成 */
   const fillMat   = new T.MeshBasicMaterial({ color:0x36e2c8, transparent:true, opacity:0.07, side:T.DoubleSide, depthWrite:false });
   const borderMat = new T.LineBasicMaterial({ color:0x36e2c8, transparent:true, opacity:0.6 });
   const gridMat   = new T.LineBasicMaterial({ color:0x36e2c8, transparent:true, opacity:0.16 });
+  const cutterWireMat = new T.MeshBasicMaterial({ color:0xffa45c, wireframe:true, transparent:true, opacity:0.12, depthWrite:false });
+  const cutterEdgeMat = new T.LineBasicMaterial({ color:0xffb877, transparent:true, opacity:0.62 });
 
   function makeViz(){
     const g = new T.Group(), plate = new T.Group();
-    const fill    = new T.Mesh(pg, fillMat);
-    const border  = new T.LineSegments(pgEdges, borderMat);
-    const glLines = new T.LineSegments(glGeo, gridMat);
+    const fill    = new T.Mesh(new T.BufferGeometry(), fillMat);
+    const border  = new T.LineSegments(new T.BufferGeometry(), borderMat);
+    const glLines = new T.LineSegments(new T.BufferGeometry(), gridMat);
     const arrow   = new T.ArrowHelper(Z.clone(), new T.Vector3(0,0,0), 0.65, 0x36e2c8, 0.16, 0.08);
     [arrow.line.material, arrow.cone.material].forEach(function(m){ m.transparent=true; m.opacity=0.65; });
     plate.add(fill, border, glLines);
     g.add(plate, arrow); g.visible = false; scene.add(g);
-    return { group:g, plate:plate, fill:fill, border:border, glLines:glLines, arrow:arrow };
+    // 切割体线框挂在独立组下，不受平面位置/旋转的影响
+    const cg = new T.Group(); cg.visible = false; scene.add(cg);
+    const cWire  = new T.Mesh(new T.BufferGeometry(), cutterWireMat);
+    const cEdges = new T.LineSegments(new T.BufferGeometry(), cutterEdgeMat);
+    cg.add(cWire, cEdges);
+    return { group:g, plate:plate, fill:fill, border:border, glLines:glLines, arrow:arrow,
+             cutterGroup:cg, cWire:cWire, cEdges:cEdges, cutterGeo:null, edgeGeo:null };
   }
-  function makePlane(th, ph, d, fl, w, h, ou, ov){
+  function clearViz(st){
+    scene.remove(st.viz.group, st.viz.cutterGroup);
+    if(st.viz.cutterGeo) st.viz.cutterGeo.dispose();
+    if(st.viz.edgeGeo)   st.viz.edgeGeo.dispose();
+    st.viz.cutterGeo = null; st.viz.edgeGeo = null;
+    st.viz.cutterCSG = null; st.viz.cutterKey = ''; st.viz.contourKey = '';
+  }
+  /* 每个裁切项同时携带两种模式的完整参数，切换模式时互不丢失 */
+  function makePlane(){
     return {
-      id:planeSeq++, theta:th, phi:ph, dist:d, flipped:fl,
-      w:(typeof w==='number'?w:3.4), h:(typeof h==='number'?h:3.4),
-      offU:(typeof ou==='number'?ou:0), offV:(typeof ov==='number'?ov:0),
+      id:planeSeq++, mode:'plane',
+      theta:0, phi:0, dist:0, flipped:false,
+      shape:'rect', sides:6, inner:0.45, rot:0,
+      w:3.4, h:3.4, offU:0, offV:0,
+      cutter:'sphere', bool:'subtract',
+      px:0, py:0, pz:0, sx:1, sy:1, sz:1, rx:0, ry:0, rz:0,
+      showCutter:true,
       enabled:true, showPlane:true, showGrid:true,
       viz:makeViz()
     };
   }
-  let planes = [makePlane(0,0,0,false,3.4,3.4,0,0)];
+  let planes = [makePlane()];
 
   /* ---- 几何 ⇄ CSG，保留顶点法线以维持球面等光滑外观 ---- */
   function geomToCSG(geo){
@@ -1274,52 +1368,165 @@ function init(){
     g.setAttribute('normal',   new T.Float32BufferAttribute(nor,3));
     return g;
   }
-  /* 以裁切窗口为底、沿挖除方向延伸的矩形柱体 = 真正被移除的体积 */
+  /* ---- 自定义 2D 轮廓（单位坐标 ±0.5，逆时针，u×v = 法线） ---- */
+  function outline2D(st){
+    const pts=[], rot=(st.rot||0)*Math.PI/180;
+    const N=Math.max(3, Math.min(12, st.sides|0 || 6));
+    if(st.shape==='rect') return [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
+    if(st.shape==='circle' || st.shape==='ellipse'){
+      for(let i=0;i<32;i++){
+        const a=2*Math.PI*i/32+rot;
+        pts.push([Math.cos(a)*.5, Math.sin(a)*.5]);
+      }
+      return pts;
+    }
+    if(st.shape==='poly'){
+      for(let i=0;i<N;i++){
+        const a=2*Math.PI*i/N+rot+Math.PI/2;
+        pts.push([Math.cos(a)*.5, Math.sin(a)*.5]);
+      }
+      return pts;
+    }
+    if(st.shape==='star'){
+      const inner=clamp(+st.inner||0.45, 0.05, 0.95);
+      for(let i=0;i<2*N;i++){
+        const r=(i%2 ? inner : 1)*.5, a=Math.PI*i/N+rot+Math.PI/2;
+        pts.push([Math.cos(a)*r, Math.sin(a)*r]);
+      }
+      return pts;
+    }
+    return [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
+  }
+  /* 生成轮廓可视化的填充面 / 边框 / 贴形网格（同心环 + 放射线，任何轮廓都贴合） */
+  function contourGeoms(st){
+    const pts=outline2D(st), n=pts.length;
+    const fp=[], bp=[], gp=[], z=0.001;
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      fp.push(0,0,0, pts[i][0],pts[i][1],0, pts[j][0],pts[j][1],0);
+      bp.push(pts[i][0],pts[i][1],z, pts[j][0],pts[j][1],z);
+      [0.25,0.5,0.75,1].forEach(function(k){
+        gp.push(pts[i][0]*k,pts[i][1]*k,z, pts[j][0]*k,pts[j][1]*k,z);
+      });
+      gp.push(0,0,z, pts[i][0],pts[i][1],z);
+    }
+    const mk=function(arr){
+      const g=new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(arr,3));
+      return g;
+    };
+    return { fill:mk(fp), border:mk(bp), grid:mk(gp) };
+  }
+  function syncContourViz(st){
+    const key=[st.shape,st.sides,st.inner,st.rot].join('|');
+    if(st.viz.contourKey===key) return;
+    st.viz.contourKey=key;
+    const G=contourGeoms(st), v=st.viz;
+    v.fill.geometry.dispose(); v.border.geometry.dispose(); v.glLines.geometry.dispose();
+    v.fill.geometry=G.fill; v.border.geometry=G.border; v.glLines.geometry=G.grid;
+  }
+  /* CSG 多边形：按目标外法线自动修正顶点绕序，避免凹轮廓分类错误 */
+  function polyFrom(pts, desired){
+    const cr=new T.Vector3().subVectors(pts[1],pts[0])
+      .cross(new T.Vector3().subVectors(pts[2],pts[0]));
+    if(cr.lengthSq()<1e-16) return null;
+    cr.normalize();
+    let arr=pts, n=cr;
+    if(cr.dot(desired)<0){ arr=pts.slice().reverse(); n=cr.clone().negate(); }
+    return new CSG.Polygon(arr.map(function(p){
+      return new CSG.Vertex(new CSG.Vector(p.x,p.y,p.z), new CSG.Vector(n.x,n.y,n.z));
+    }));
+  }
+  /* 以自定义轮廓为底、沿挖除方向延伸的柱体 = 真正被移除的体积 */
   function makePrism(st){
     const pn  = planeNormal(st);
-    const cut = st.flipped ? pn.clone().negate() : pn.clone();   // 挖除方向
-    const B   = planeBasis(pn), u=B.u, v=B.v;
-    const center0 = pn.clone().multiplyScalar(st.dist)
-      .addScaledVector(u, st.offU || 0).addScaledVector(v, st.offV || 0);
-    const hw=st.w/2, hh=st.h/2, t0=-0.001, t1=CUT_LEN;
-    const P=function(su,sv,t){
-      return center0.clone().addScaledVector(cut,t).addScaledVector(u,su*hw).addScaledVector(v,sv*hh);
+    const cut = st.flipped ? pn.clone().negate() : pn.clone();
+    const B   = planeBasis(pn), u=B.u, v=B.v, pts=outline2D(st);
+    let W=st.w, H=st.h;
+    if(st.shape==='circle') W=H=Math.min(st.w,st.h);
+    const c0 = pn.clone().multiplyScalar(st.dist)
+      .addScaledVector(u, st.offU||0).addScaledVector(v, st.offV||0);
+    const P=function(p,t){
+      return c0.clone().addScaledVector(cut,t).addScaledVector(u,p[0]*W).addScaledVector(v,p[1]*H);
     };
-    const A00=P(-1,-1,t0), A10=P(1,-1,t0), A11=P(1,1,t0), A01=P(-1,1,t0);
-    const B00=P(-1,-1,t1), B10=P(1,-1,t1), B11=P(1,1,t1), B01=P(-1,1,t1);
-    const center = P(0,0,(t0+t1)/2);
-    const quads = [
-      [A00,A10,A11,A01], [B00,B10,B11,B01],
-      [A10,B10,B11,A11], [A00,B00,B01,A01],
-      [A01,B01,B11,A11], [A00,B00,B10,A10]
-    ];
-    const polys = quads.map(function(pts){
-      const cr = new T.Vector3().subVectors(pts[1],pts[0])
-        .cross(new T.Vector3().subVectors(pts[2],pts[0])).normalize();
-      const mid = new T.Vector3(); pts.forEach(function(p){ mid.add(p); }); mid.multiplyScalar(1/pts.length);
-      const outward = new T.Vector3().subVectors(mid,center);
-      let arr=pts, normal=cr;
-      if(cr.dot(outward)<0){ arr=pts.slice().reverse(); normal=cr.clone().negate(); }
-      return new CSG.Polygon(arr.map(function(p){
-        return new CSG.Vertex(new CSG.Vector(p.x,p.y,p.z), new CSG.Vector(normal.x,normal.y,normal.z));
-      }));
-    });
+    const t0=-0.001, t1=CUT_LEN, n=pts.length;
+    const A=pts.map(function(p){ return P(p,t0); });
+    const Bp=pts.map(function(p){ return P(p,t1); });
+    const C0=P([0,0],t0), C1=P([0,0],t1);
+    const polys=[];
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      const base=polyFrom([C0,A[i],A[j]], cut.clone().negate());
+      const top =polyFrom([C1,Bp[j],Bp[i]], cut.clone());
+      // 2D 逆时针轮廓的外法线 = (dy,-dx)，与柱体拉伸方向无关
+      const e2=[pts[j][0]-pts[i][0], pts[j][1]-pts[i][1]];
+      const outer=u.clone().multiplyScalar(e2[1]).addScaledVector(v,-e2[0]).normalize();
+      const side=polyFrom([A[i],A[j],Bp[j],Bp[i]], outer);
+      if(base) polys.push(base);
+      if(top)  polys.push(top);
+      if(side) polys.push(side);
+    }
     return CSG.fromPolygons(polys);
   }
+  /* 立体图形裁切：把内置立体图形按位置 / 三轴尺寸 / 三轴旋转变换成切割体 */
+  function cutterGeometry(st){
+    const s = CUTTER_SHAPES.find(function(x){ return x.id===st.cutter; }) || CUTTER_SHAPES[0];
+    const g = s.geo();
+    const q = new T.Quaternion().setFromEuler(new T.Euler(
+      (st.rx||0)*Math.PI/180, (st.ry||0)*Math.PI/180, (st.rz||0)*Math.PI/180));
+    const m = new T.Matrix4().compose(
+      new T.Vector3(st.px||0, st.py||0, st.pz||0), q,
+      new T.Vector3(st.sx||1, st.sy||1, st.sz||1));
+    g.applyMatrix4(m);
+    return g;
+  }
+  function setCutterViz(st, geo){
+    const v=st.viz;
+    if(v.cutterGeo) v.cutterGeo.dispose();
+    if(v.edgeGeo)   v.edgeGeo.dispose();
+    v.cutterGeo=geo;
+    v.edgeGeo=new T.EdgesGeometry(geo, 28);
+    v.cWire.geometry=geo;
+    v.cEdges.geometry=v.edgeGeo;
+  }
 
-  /* 生成闭合实体：多个裁切窗口先合并，再做一次布尔差，速度稳定 */
+  /* 立体切割体几何 + CSG 结果按参数缓存，拖动时避免重复生成 */
+  function cutterCSG(st){
+    const key=[st.cutter,st.px,st.py,st.pz,st.sx,st.sy,st.sz,st.rx,st.ry,st.rz].join('|');
+    if(st.viz.cutterKey===key && st.viz.cutterCSG) return st.viz.cutterCSG;
+    const cg=cutterGeometry(st);
+    const cc=geomToCSG(cg);
+    setCutterViz(st,cg);
+    st.viz.cutterKey=key; st.viz.cutterCSG=cc;
+    return cc;
+  }
+  /* 按顺序执行布尔链：连续的「挖除」项合并后一次 subtract，交集项独立执行 */
   function rebuildSolid(){
     if(!current) return;
+    planes.forEach(function(st){ st.viz.cutterGroup.visible=false; });
     let g = current.geo;
     const active = clipEnabled ? planes.filter(function(p){ return p.enabled; }) : [];
     if(active.length){
       try{
-        let cutter=null;
+        let csg=geomToCSG(current.geo), pending=null;
+        const flush=function(){ if(pending){ csg=csg.subtract(pending); pending=null; } };
         active.forEach(function(st){
-          const prism=makePrism(st);
-          cutter = cutter ? cutter.union(prism) : prism;
+          if(st.mode==='solid'){
+            const cc=cutterCSG(st);
+            st.viz.cutterGroup.visible = clipEnabled && st.enabled && st.showCutter;
+            if(st.bool==='intersect'){
+              flush();
+              csg=csg.intersect(cc);
+            }else{
+              pending = pending ? pending.union(cc) : cc;
+            }
+          }else{
+            const prism=makePrism(st);
+            pending = pending ? pending.union(prism) : prism;
+          }
         });
-        g = csgToGeom(geomToCSG(current.geo).subtract(cutter));
+        flush();
+        g = csgToGeom(csg);
       }catch(err){
         console.warn('布尔运算失败，已回退完整实体', err);
         g = current.geo;
@@ -1397,44 +1604,64 @@ function init(){
     planes.forEach(function(st, i){
       const b = document.createElement('button');
       b.className = 'plane-chip' + (i===activeIdx ? ' on' : '') + (st.enabled ? '' : ' disabled');
-      b.innerHTML = '<i></i>' + (i+1) + ' · ' + axisLabel(st) + ' · ' + st.w.toFixed(1) + '×' + st.h.toFixed(1);
-      b.title = '点击编辑 · 窗口 ' + st.w.toFixed(1) + '×' + st.h.toFixed(1) +
-                ' · 面内偏移 ' + st.offU.toFixed(1) + ', ' + st.offV.toFixed(1);
+      let tag, dot='';
+      if(st.mode==='solid'){
+        const cs=CUTTER_SHAPES.find(function(x){ return x.id===st.cutter; }) || CUTTER_SHAPES[0];
+        tag='实体·'+cs.name+'·'+(st.bool==='intersect'?'交集':'挖除');
+        dot=' style="background:#ffa45c;box-shadow:0 0 6px rgba(255,164,92,.55)"';
+      }else{
+        tag='平面·'+axisLabel(st)+'·'+(SHAPE_NAME[st.shape]||'矩形');
+      }
+      b.innerHTML = '<i'+dot+'></i>' + (i+1) + ' · ' + tag;
+      b.title = '点击编辑 · ' + (st.mode==='solid' ? '立体图形裁切' : '自定义轮廓窗口');
       b.addEventListener('click', function(){
         activeIdx = i; syncInputs(); refreshPlaneList();
       });
       wrap.appendChild(b);
     });
-    $('planeCount').textContent = planes.length + ' 面';
+    $('planeCount').textContent = planes.length + ' 项';
     $('delPlane').disabled = planes.length <= 1;
   }
 
   /* 把全部状态同步到可视化对象 */
   function updatePlanes(){
     planes.forEach(function(st){
-      const pn = planeNormal(st), B = planeBasis(pn);
-      const v = st.viz;
+      const pn = planeNormal(st), B = planeBasis(pn), v = st.viz;
+      syncContourViz(st);
       v.group.position.copy(pn).multiplyScalar(st.dist)
         .addScaledVector(B.u, st.offU).addScaledVector(B.v, st.offV);
       // 用面内基直接构造旋转矩阵，保证可视化的长/宽方向与布尔柱体完全一致
       v.group.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(B.u, B.v, pn));
-      v.plate.scale.set(st.w, st.h, 1);
+      const side = st.shape==='circle' ? Math.min(st.w,st.h) : 0;
+      v.plate.scale.set(side||st.w, side||st.h, 1);
       v.arrow.setDirection(new T.Vector3(0,0,st.flipped?-1:1));
-      const on = clipEnabled && st.enabled;
-      v.fill.visible    = on && st.showPlane;
-      v.border.visible  = on && st.showPlane;
-      v.arrow.visible   = on && st.showPlane;
-      v.glLines.visible = on && st.showGrid;
-      v.group.visible   = on && (st.showPlane || st.showGrid);
+      const on = clipEnabled && st.enabled, isPlane = st.mode==='plane';
+      v.fill.visible    = on && isPlane && st.showPlane;
+      v.border.visible  = on && isPlane && st.showPlane;
+      v.arrow.visible   = on && isPlane && st.showPlane;
+      v.glLines.visible = on && isPlane && st.showGrid;
+      v.group.visible   = on && isPlane && (st.showPlane || st.showGrid);
+      v.cutterGroup.visible = on && !isPlane && st.showCutter;
     });
     const st = planes[activeIdx], lab = offsetLabels(st);
-    $('eqText').textContent = eqStr(planeNormal(st), st.dist);
     $('offULabel').textContent = lab.u;
     $('offVLabel').textContent = lab.v;
-    $('clipHint').textContent = clipEnabled
-      ? '窗口 ' + st.w.toFixed(1) + '×' + st.h.toFixed(1) + ' · ' + lab.note +
-        ' 可在面内平移；缩小长宽只切掉窗口内的一块。'
-      : '整块立体图形是闭合实体，裁切用矩形窗口挖除，截面自带实体着色。';
+    if(st.mode==='solid'){
+      const cs = CUTTER_SHAPES.find(function(x){ return x.id===st.cutter; }) || CUTTER_SHAPES[0];
+      $('eqText').textContent = '切割体 ' + cs.name + ' · ' +
+        (st.bool==='intersect' ? '只留交集' : '挖除内部') + ' · (' +
+        st.px.toFixed(1) + ', ' + st.py.toFixed(1) + ', ' + st.pz.toFixed(1) + ')';
+      $('clipHint').textContent = clipEnabled
+        ? '用「' + cs.name + '」' + (st.bool==='intersect' ? '只保留与主体的重叠部分' : '挖掉其占据的有限体积') +
+          '；位置、三轴尺寸与旋转均可自定义，橙色线框为切割体。'
+        : '立体图形是闭合实体，可用另一个立体图形做布尔裁切。';
+    }else{
+      $('eqText').textContent = eqStr(planeNormal(st), st.dist);
+      $('clipHint').textContent = clipEnabled
+        ? '窗口 ' + st.w.toFixed(1) + '×' + st.h.toFixed(1) + ' · ' + (SHAPE_NAME[st.shape]||'矩形') +
+          '轮廓 · ' + lab.note + ' 可在面内平移；不再限于矩形。'
+        : '立体图形是闭合实体，可用自定义轮廓窗口或另一个立体图形做布尔裁切。';
+    }
   }
 
   /* 本机持久化：刷新页面也能恢复裁切设置与锁定轴 */
@@ -1446,9 +1673,15 @@ function init(){
         clipEnabled:clipEnabled, lockAxis:lockAxis,
         activeIdx:activeIdx, planeSeq:planeSeq,
         planes:planes.map(function(p){
-          return { theta:p.theta, phi:p.phi, dist:p.dist, flipped:p.flipped,
-                   w:p.w, h:p.h, offU:p.offU, offV:p.offV,
-                   enabled:p.enabled, showPlane:p.showPlane, showGrid:p.showGrid };
+          return {
+            mode:p.mode, theta:p.theta, phi:p.phi, dist:p.dist, flipped:p.flipped,
+            shape:p.shape, sides:p.sides, inner:p.inner, rot:p.rot,
+            w:p.w, h:p.h, offU:p.offU, offV:p.offV,
+            cutter:p.cutter, bool:p.bool,
+            px:p.px, py:p.py, pz:p.pz, sx:p.sx, sy:p.sy, sz:p.sz,
+            rx:p.rx, ry:p.ry, rz:p.rz, showCutter:p.showCutter,
+            enabled:p.enabled, showPlane:p.showPlane, showGrid:p.showGrid
+          };
         })
       }));
     }catch(e){}
@@ -1456,22 +1689,32 @@ function init(){
   function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
   function restoreState(){
     try{
-      const raw = localStorage.getItem(LS_KEY); if(!raw) return;
+      let raw = localStorage.getItem(LS_KEY);
+      if(!raw){ try{ raw = localStorage.getItem('geo_clip_state_v3'); }catch(e){} }
+      if(!raw) return;
       const d = JSON.parse(raw);
       if(typeof d.clipEnabled === 'boolean') clipEnabled = d.clipEnabled;
       if(d.lockAxis==='x'||d.lockAxis==='y'||d.lockAxis==='z') lockAxis = d.lockAxis;
       if(Array.isArray(d.planes) && d.planes.length){
-        planes.forEach(function(p){ scene.remove(p.viz.group); });
+        planes.forEach(clearViz);
         planes = d.planes.slice(0,8).map(function(x){
-          const st = makePlane(
-            clamp(x.theta|0, 0, 360), clamp(x.phi|0, -90, 90),
-            clamp(+x.dist||0, -2.2, 2.2), !!x.flipped,
-            clamp(+x.w||3.4, 0.2, 8), clamp(+x.h||3.4, 0.2, 8),
-            clamp(+x.offU||0, -3, 3), clamp(+x.offV||0, -3, 3)
-          );
-          if(typeof x.enabled   === 'boolean') st.enabled   = x.enabled;
-          if(typeof x.showPlane === 'boolean') st.showPlane = x.showPlane;
-          if(typeof x.showGrid  === 'boolean') st.showGrid  = x.showGrid;
+          const st = makePlane();
+          st.theta=clamp(x.theta|0,0,360); st.phi=clamp(x.phi|0,-90,90);
+          st.dist=clamp(+x.dist||0,-2.2,2.2); st.flipped=!!x.flipped;
+          st.shape=OUTLINES.some(function(o){return o.id===x.shape;})?x.shape:'rect';
+          st.sides=clamp(x.sides|0||6,3,12); st.inner=clamp(+x.inner||0.45,0.2,0.9);
+          st.rot=clamp(x.rot|0,0,360);
+          st.w=clamp(+x.w||3.4,0.2,8); st.h=clamp(+x.h||3.4,0.2,8);
+          st.offU=clamp(+x.offU||0,-3,3); st.offV=clamp(+x.offV||0,-3,3);
+          st.cutter=CUTTER_SHAPES.some(function(c){return c.id===x.cutter;})?x.cutter:'sphere';
+          st.bool=(x.bool==='intersect')?'intersect':'subtract';
+          st.mode=(x.mode==='solid')?'solid':'plane';
+          st.px=clamp(+x.px||0,-3,3); st.py=clamp(+x.py||0,-3,3); st.pz=clamp(+x.pz||0,-3,3);
+          st.sx=clamp(+x.sx||1,0.2,3); st.sy=clamp(+x.sy||1,0.2,3); st.sz=clamp(+x.sz||1,0.2,3);
+          st.rx=clamp(x.rx|0,-180,180); st.ry=clamp(x.ry|0,-180,180); st.rz=clamp(x.rz|0,-180,180);
+          ['enabled','showPlane','showGrid','showCutter'].forEach(function(k){
+            if(typeof x[k]==='boolean') st[k]=x[k];
+          });
           return st;
         });
         planeSeq = Math.max(d.planeSeq||1, planes.length+1);
@@ -1484,23 +1727,48 @@ function init(){
     const el=$(id);
     if(document.activeElement !== el) el.value = val;   // 不打断正在输入的数字
   }
+  /* [字段名, 滑块 id, 数字框 id, 读数 id, 小数位, 后缀] */
+  const NUM_CONTROLS = [
+    ['theta','theta','thetaNum','thVal',0,'°'],
+    ['phi',  'phi',  'phiNum',  'phVal',0,'°'],
+    ['dist', 'dist', 'distNum', 'dVal', 2,''],
+    ['sides','sides','sidesNum','sidesVal',0,''],
+    ['inner','inner','innerNum','innerVal',2,''],
+    ['rot',  'rot',  'rotNum',  'rotVal',0,'°'],
+    ['w',    'planeW','planeWNum','wVal',1,''],
+    ['h',    'planeH','planeHNum','hVal',1,''],
+    ['offU', 'offU', 'offUNum', 'uVal',1,''],
+    ['offV', 'offV', 'offVNum', 'vVal',1,''],
+    ['px',   'px',   'pxNum',   'pxVal',1,''],
+    ['py',   'py',   'pyNum',   'pyVal',1,''],
+    ['pz',   'pz',   'pzNum',   'pzVal',1,''],
+    ['sx',   'sx',   'sxNum',   'sxVal',1,''],
+    ['sy',   'sy',   'syNum',   'syVal',1,''],
+    ['sz',   'sz',   'szNum',   'szVal',1,''],
+    ['rx',   'rx',   'rxNum',   'rxVal',0,'°'],
+    ['ry',   'ry',   'ryNum',   'ryVal',0,'°'],
+    ['rz',   'rz',   'rzNum',   'rzVal',0,'°']
+  ];
+  const NUM_RANGE = {
+    theta:[0,360], phi:[-90,90], dist:[-2.2,2.2], sides:[3,12], inner:[0.2,0.9], rot:[0,360],
+    w:[0.2,8], h:[0.2,8], offU:[-3,3], offV:[-3,3],
+    px:[-3,3], py:[-3,3], pz:[-3,3], sx:[0.2,3], sy:[0.2,3], sz:[0.2,3],
+    rx:[-180,180], ry:[-180,180], rz:[-180,180]
+  };
   function syncInputs(){
     const st = planes[activeIdx];
-    $('theta').value=st.theta; $('phi').value=st.phi; $('dist').value=st.dist;
-    $('planeW').value=st.w; $('planeH').value=st.h;
-    $('offU').value=st.offU; $('offV').value=st.offV;
-    setNum('thetaNum', st.theta); setNum('phiNum', st.phi);
-    setNum('distNum', st.dist.toFixed(2));
-    setNum('planeWNum', st.w.toFixed(1)); setNum('planeHNum', st.h.toFixed(1));
-    setNum('offUNum', st.offU.toFixed(1)); setNum('offVNum', st.offV.toFixed(1));
-    $('thVal').textContent=st.theta+'°';  $('phVal').textContent=st.phi+'°';
-    $('dVal').textContent=st.dist.toFixed(2);
-    $('wVal').textContent=st.w.toFixed(1); $('hVal').textContent=st.h.toFixed(1);
-    $('uVal').textContent=st.offU.toFixed(1); $('vVal').textContent=st.offV.toFixed(1);
+    NUM_CONTROLS.forEach(function(c){
+      const key=c[0], dec=c[4], val=st[key];
+      const txt = dec ? (+val).toFixed(dec) : String(val);
+      $(c[1]).value = val;
+      setNum(c[2], txt);
+      $(c[3]).textContent = txt + c[5];
+    });
     $('flipBtn').classList.toggle('on', st.flipped);
     $('planeEnabled').checked=st.enabled;
     $('showPlane').checked=st.showPlane;
     $('showGrid').checked=st.showGrid;
+    $('showCutter').checked=st.showCutter;
     $('clipOn').checked=clipEnabled;
     const track = $('clipOn').nextElementSibling;
     if(track) track.classList.toggle('on', clipEnabled);
@@ -1508,6 +1776,13 @@ function init(){
     $('clipState').classList.toggle('on', clipEnabled);
     $('clipBody').classList.toggle('off', !clipEnabled);
     $('clipOffHint').classList.toggle('show', !clipEnabled);
+    const isPlane = st.mode==='plane';
+    $('planeParams').classList.toggle('show', isPlane);
+    $('solidParams').classList.toggle('show', !isPlane);
+    Array.prototype.forEach.call($('modeSeg').children, function(b){ b.classList.toggle('on', b.dataset.mode===st.mode); });
+    Array.prototype.forEach.call($('boolSeg').children, function(b){ b.classList.toggle('on', b.dataset.bool===st.bool); });
+    Array.prototype.forEach.call($('outlineList').children, function(b){ b.classList.toggle('on', b.dataset.shape===st.shape); });
+    Array.prototype.forEach.call($('cutterList').children, function(b){ b.classList.toggle('on', b.dataset.cutter===st.cutter); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-axis]'), function(b){
       const m = (b.dataset.axis==='x' && st.theta===90 && st.phi===0) ||
                 (b.dataset.axis==='y' && st.phi===90) ||
@@ -1530,25 +1805,31 @@ function init(){
   }
   function addPlane(){
     if(planes.length >= 8) return;
-    const cur = planes[activeIdx];
-    const st = makePlane((cur.theta+45)%360, cur.phi, clamp(cur.dist+0.2,-2.2,2.2), cur.flipped,
-                         cur.w, cur.h, cur.offU, cur.offV);
-    st.enabled = true; st.showPlane = cur.showPlane; st.showGrid = cur.showGrid;
+    const cur = planes[activeIdx], st = makePlane();
+    Object.keys(cur).forEach(function(k){
+      if(k!=='id' && k!=='viz') st[k]=cur[k];   // 继承两种模式的全部参数
+    });
+    st.dist=clamp(cur.dist+0.2,-2.2,2.2);   // 平面项只错开距离，保持同轴
+    st.enabled=true;
+    if(st.mode==='solid'){
+      st.px=clamp(cur.px+0.4,-3,3);
+      st.py=clamp(cur.py+0.3,-3,3);
+    }
     planes.push(st); activeIdx = planes.length-1;
     syncInputs(); refreshPlaneList();
     clearTimeout(rebuildTimer); rebuildSolid();
   }
   function delPlane(){
     if(planes.length <= 1) return;
-    scene.remove(planes[activeIdx].viz.group);
+    clearViz(planes[activeIdx]);
     planes.splice(activeIdx, 1);
     activeIdx = Math.max(0, Math.min(activeIdx, planes.length-1));
     syncInputs(); refreshPlaneList();
     clearTimeout(rebuildTimer); rebuildSolid();
   }
   function resetClip(){
-    planes.forEach(function(p){ scene.remove(p.viz.group); });
-    planeSeq = 1; planes = [makePlane(0,0,0,false,3.4,3.4,0,0)];
+    planes.forEach(clearViz);
+    planeSeq = 1; planes = [makePlane()];
     activeIdx = 0;
     syncInputs(); refreshPlaneList();
     clearTimeout(rebuildTimer); rebuildSolid();
@@ -1688,7 +1969,7 @@ function init(){
   function updateHudState(){
     const lockTxt = lockAxis ? ' · 锁定 ' + lockAxis.toUpperCase() + ' 轴' : '';
     $('hudState').textContent = STYLE_NAME[style] + ' · ' + (VIEW_NAME[viewKey] || '自由视角') +
-      (clipEnabled ? ' · 裁切 ' + activeCount() + ' 面' : '') + lockTxt;
+      (clipEnabled ? ' · 裁切 ' + activeCount() + ' 项' : '') + lockTxt;
   }
 
   /* ---------------- 事件绑定 ---------------- */
@@ -1727,13 +2008,48 @@ function init(){
       nowRebuild();
     });
   }
-  bindNum('theta',   'thetaNum',   'theta', 0,    360,  0);
-  bindNum('phi',     'phiNum',     'phi',   -90,  90,   0);
-  bindNum('dist',    'distNum',    'dist',  -2.2, 2.2,  2);
-  bindNum('planeW',  'planeWNum',  'w',      0.2, 8,    1);
-  bindNum('planeH',  'planeHNum',  'h',      0.2, 8,    1);
-  bindNum('offU',    'offUNum',    'offU',  -3,   3,    1);
-  bindNum('offV',    'offVNum',    'offV',  -3,   3,    1);
+  NUM_CONTROLS.forEach(function(c){
+    const lim=NUM_RANGE[c[0]];
+    bindNum(c[1], c[2], c[0], lim[0], lim[1], c[4]);
+  });
+
+  /* 形状 chips 需在第一次 syncInputs 前生成 */
+  function buildChipLists(){
+    const ol=$('outlineList'), cl=$('cutterList');
+    OUTLINES.forEach(function(o){
+      const b=document.createElement('button');
+      b.className='chip'; b.dataset.shape=o.id; b.textContent=o.name;
+      ol.appendChild(b);
+    });
+    CUTTER_SHAPES.forEach(function(s){
+      const b=document.createElement('button');
+      b.className='chip'; b.dataset.cutter=s.id;
+      b.innerHTML='<i style="background:#'+s.color.toString(16).padStart(6,'0')+'"></i>'+s.name;
+      cl.appendChild(b);
+    });
+  }
+  buildChipLists();
+
+  $('modeSeg').addEventListener('click', function(e){
+    const b=e.target.closest('button'); if(!b) return;
+    planes[activeIdx].mode=b.dataset.mode;
+    syncInputs(); refreshPlaneList(); nowRebuild();
+  });
+  $('boolSeg').addEventListener('click', function(e){
+    const b=e.target.closest('button'); if(!b) return;
+    planes[activeIdx].bool=b.dataset.bool;
+    syncInputs(); refreshPlaneList(); nowRebuild();
+  });
+  $('outlineList').addEventListener('click', function(e){
+    const b=e.target.closest('button'); if(!b) return;
+    planes[activeIdx].shape=b.dataset.shape;
+    syncInputs(); refreshPlaneList(); nowRebuild();
+  });
+  $('cutterList').addEventListener('click', function(e){
+    const b=e.target.closest('button'); if(!b) return;
+    planes[activeIdx].cutter=b.dataset.cutter;
+    syncInputs(); refreshPlaneList(); nowRebuild();
+  });
 
   $('clipOn').addEventListener('change', function(e){ setClip(e.target.checked); });
   $('planeEnabled').addEventListener('change', function(e){
@@ -1741,6 +2057,7 @@ function init(){
   });
   $('showPlane').addEventListener('change', function(e){ planes[activeIdx].showPlane = e.target.checked; syncInputs(); });
   $('showGrid').addEventListener('change', function(e){ planes[activeIdx].showGrid = e.target.checked; syncInputs(); });
+  $('showCutter').addEventListener('change', function(e){ planes[activeIdx].showCutter = e.target.checked; syncInputs(); });
   $('addPlane').addEventListener('click', addPlane);
   $('delPlane').addEventListener('click', delPlane);
   $('resetClip').addEventListener('click', resetClip);
